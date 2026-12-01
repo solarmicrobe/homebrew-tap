@@ -67,11 +67,9 @@ formula = <<~RUBY
     conflicts_with "ghq", because: "both install a ghq binary"
 
     def install
-      archive_dir = Dir["ghq_*"].first
-
-      bin.install "\#{archive_dir}/ghq"
-      bash_completion.install "\#{archive_dir}/misc/bash/_ghq"
-      zsh_completion.install "\#{archive_dir}/misc/zsh/_ghq"
+      bin.install "ghq"
+      bash_completion.install "misc/bash/_ghq"
+      zsh_completion.install "misc/zsh/_ghq"
     end
 
     test do
