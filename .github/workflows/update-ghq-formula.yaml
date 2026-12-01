@@ -52,6 +52,8 @@ jobs:
         brew audit --strict --formula solarmicrobe/tap/ghq
         brew style solarmicrobe/tap/ghq
         brew fetch --formula solarmicrobe/tap/ghq
+        brew install --formula solarmicrobe/tap/ghq
+        brew test solarmicrobe/tap/ghq
     - name: push formula update
       if: steps.commit.outputs.changed == 'true'
       run: |
