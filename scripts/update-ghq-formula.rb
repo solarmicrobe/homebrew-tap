@@ -5,6 +5,7 @@ require "digest"
 require "fileutils"
 require "json"
 require "open-uri"
+require "open3"
 
 module GhqFormulaUpdate
   API = "https://api.github.com/repos/solarmicrobe/ghq"
@@ -14,6 +15,13 @@ module GhqFormulaUpdate
   DEV_VERSION = /\A\d+\.\d+\.\d+-dev\.\d+\.\d+\.g[0-9a-f]{7,40}\z/
 
   def self.download(url)
+    if url.start_with?("#{API}/") && !ENV.fetch("GH_TOKEN", "").empty?
+      output, error, status = Open3.capture3("gh", "api", url)
+      raise "GitHub API query failed: #{error}" unless status.success?
+
+      return output
+    end
+
     URI.open(url, "rb", &:read)
   end
 
