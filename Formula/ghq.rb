@@ -1,30 +1,30 @@
 class Ghq < Formula
   desc "Remote repository management made easy"
   homepage "https://github.com/solarmicrobe/ghq"
-  version "1.12.0+ignore-host.symlink"
+  version "1.12.0+ignore-host.symlink.1"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/solarmicrobe/ghq/releases/download/v1.12.0+ignore-host.symlink/ghq_darwin_arm64.zip"
-      sha256 "a5c360bf07c065f2c51a5a6d0244ba5d75a1d7fde8a7991b22cdcc4aa7e05162"
+      url "https://github.com/solarmicrobe/ghq/releases/download/v1.12.0+ignore-host.symlink.1/ghq_darwin_arm64.zip"
+      sha256 "e39c884f594544f7ad468af0f2454418c07f1c2a1de8ee57162ab60c866ac4b0"
     end
 
     on_intel do
-      url "https://github.com/solarmicrobe/ghq/releases/download/v1.12.0+ignore-host.symlink/ghq_darwin_amd64.zip"
-      sha256 "c1e6eada57df6492fe24d37cdc22f7cf2ced80017b8842a3985eda7fd8b39270"
+      url "https://github.com/solarmicrobe/ghq/releases/download/v1.12.0+ignore-host.symlink.1/ghq_darwin_amd64.zip"
+      sha256 "e14b950ba81b22fcc995dfda94c8223e04e36ef008af798a7fdfae800e92dbd1"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/solarmicrobe/ghq/releases/download/v1.12.0+ignore-host.symlink/ghq_linux_arm64.zip"
-      sha256 "74df681827a0f58e366419792a22c925c17669a648d04a553054133a4c4bd7fd"
+      url "https://github.com/solarmicrobe/ghq/releases/download/v1.12.0+ignore-host.symlink.1/ghq_linux_arm64.zip"
+      sha256 "2e2f49a39e1fffe0d4dd7ed6712825806820eac6cc2f8e2ce19051a471cf7d4f"
     end
 
     on_intel do
-      url "https://github.com/solarmicrobe/ghq/releases/download/v1.12.0+ignore-host.symlink/ghq_linux_amd64.zip"
-      sha256 "e95912b254b3879a3f236f7a1253883c0825ba4295c83efd9e432ecaf1bf920b"
+      url "https://github.com/solarmicrobe/ghq/releases/download/v1.12.0+ignore-host.symlink.1/ghq_linux_amd64.zip"
+      sha256 "278f8185e0b5d4b9aa2d99968a69449e902e7891a9731d86a44c549f8038fb17"
     end
   end
 
