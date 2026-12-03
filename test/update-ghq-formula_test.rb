@@ -20,6 +20,10 @@ reader = lambda do |url|
     manifest_reads += 1
     data = manifest.dup
     data["attempt"] += 1 if changing && manifest_reads.even?
+    data["checksums"] = GhqFormulaUpdate::ASSETS.to_h do |platform|
+      url = "#{GhqFormulaUpdate::DOWNLOAD}/integration-latest/ghq_#{platform}.zip?build=#{data['run_id']}.#{data['attempt']}.#{data['sha']}"
+      ["ghq_#{platform}.zip", Digest::SHA256.hexdigest("archive bytes: #{url}")]
+    end
     JSON.generate(data)
   else "archive bytes: #{url}"
   end
@@ -58,6 +62,13 @@ Dir.mktmpdir do |root|
   end
   check(File.read("#{root}/Formula/ghq-latest.rb") == content, "inconsistent download must not write formula")
   changing = false
+  corrupt = ->(url) { url.include?(".zip") ? "wrong archive" : reader.call(url) }
+  begin
+    GhqFormulaUpdate.update("integration-latest", sha, root: root, read: corrupt)
+    raise "mismatched archive was accepted"
+  rescue RuntimeError => e
+    raise unless e.message.include?("does not match")
+  end
   manifest["sha"] = "c" * 40
   begin
     GhqFormulaUpdate.update("integration-latest", sha, root: root, read: reader)

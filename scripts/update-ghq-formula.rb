@@ -29,7 +29,7 @@ module GhqFormulaUpdate
       expected_sha = head if expected_sha.nil? || expected_sha.empty?
       raise "invalid integration SHA" unless /\A[0-9a-f]{40}\z/.match?(expected_sha)
 
-      manifest_url = "#{DOWNLOAD}/#{tag}/build-info.json?sha=#{expected_sha}"
+      manifest_url = "#{DOWNLOAD}/#{tag}/build-info.json?sha=#{expected_sha}&t=#{Time.now.to_f}"
       metadata = JSON.parse(read.call(manifest_url))
       version = metadata.fetch("version")
       raise "invalid integration version" unless DEV_VERSION.match?(version)
@@ -55,6 +55,13 @@ module GhqFormulaUpdate
 
     urls = ASSETS.to_h { |platform| [platform, "#{DOWNLOAD}/#{tag}/ghq_#{platform}.zip#{query}"] }
     checksums = urls.transform_values { |url| Digest::SHA256.hexdigest(read.call(url)) }
+    if integration
+      checksums.each do |platform, digest|
+        unless metadata.fetch("checksums").fetch("ghq_#{platform}.zip") == digest
+          raise "archive does not match the integration manifest: #{platform}"
+        end
+      end
+    end
     if integration && JSON.parse(read.call(manifest_url)) != metadata
       raise "integration assets changed during update; retry the dispatch"
     end
