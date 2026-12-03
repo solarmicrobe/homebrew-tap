@@ -4,57 +4,91 @@ on:
   repository_dispatch:
     types:
     - ghq_release
+    - ghq_integration
   workflow_dispatch:
     inputs:
       tag:
-        description: Solarmicrobe ghq release tag
+        description: Stable ghq tag or integration-latest
         required: true
+        type: string
+      sha:
+        description: Expected integration commit (optional)
         type: string
 
 permissions:
   contents: write
 
 concurrency:
-  group: update-ghq-formula
+  group: update-ghq-formula-${{ github.event.client_payload.tag == 'integration-latest' || inputs.tag == 'integration-latest' }}
   cancel-in-progress: false
 
 jobs:
   update:
+    if: github.event_name != 'repository_dispatch' || github.event.client_payload.repository == 'solarmicrobe/ghq'
     timeout-minutes: 20
     runs-on: macos-latest
     env:
       GHQ_TAG: ${{ github.event.client_payload.tag || inputs.tag }}
+      GHQ_SHA: ${{ github.event.client_payload.sha || inputs.sha }}
     steps:
     - name: checkout
       uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
     - name: update formula
-      run: ruby scripts/update-ghq-formula.rb "${GHQ_TAG}"
-    - name: commit formula update
-      id: commit
+      id: formula
       run: |
-        if git diff --quiet -- Formula/ghq.rb; then
-          echo "Formula/ghq.rb already matches ${GHQ_TAG}"
+        ruby test/update-ghq-formula_test.rb >&2
+        result=$(ruby scripts/update-ghq-formula.rb "${GHQ_TAG}" "${GHQ_SHA}")
+        if [ "$(echo "${result}" | jq -r '.skipped')" = true ]; then
+          echo "Skipping superseded release ${GHQ_TAG}"
+          exit 0
+        fi
+        echo "name=$(echo "${result}" | jq -r .name)" >> "$GITHUB_OUTPUT"
+        echo "version=$(echo "${result}" | jq -r .version)" >> "$GITHUB_OUTPUT"
+    - name: commit formula update
+      if: steps.formula.outputs.name != ''
+      id: commit
+      env:
+        FORMULA_NAME: ${{ steps.formula.outputs.name }}
+        FORMULA_VERSION: ${{ steps.formula.outputs.version }}
+      run: |
+        git add -- "Formula/${FORMULA_NAME}.rb"
+        if [ "${FORMULA_NAME}" = ghq-latest ]; then
+          git add -- Aliases/ghq@latest .github/ghq-latest.json
+        fi
+        if git diff --cached --quiet; then
+          echo "Formula already matches ${FORMULA_VERSION}"
           echo "changed=false" >>"${GITHUB_OUTPUT}"
           exit 0
         fi
 
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git add Formula/ghq.rb
-        git commit -m "formula: update ghq to ${GHQ_TAG#v}"
+        git commit -m "formula: update ${FORMULA_NAME} to ${FORMULA_VERSION}"
         echo "changed=true" >>"${GITHUB_OUTPUT}"
     - name: validate formula
+      if: steps.formula.outputs.name != ''
+      env:
+        FORMULA_NAME: ${{ steps.formula.outputs.name }}
       run: |
         brew untap solarmicrobe/tap || true
         brew tap solarmicrobe/tap "${GITHUB_WORKSPACE}"
         brew trust solarmicrobe/tap
-        ruby -c Formula/ghq.rb
-        brew audit --strict --formula solarmicrobe/tap/ghq
-        brew style solarmicrobe/tap/ghq
-        brew fetch --formula solarmicrobe/tap/ghq
-        brew install --formula solarmicrobe/tap/ghq
-        brew test solarmicrobe/tap/ghq
+        ruby -c "Formula/${FORMULA_NAME}.rb"
+        brew audit --strict --formula "solarmicrobe/tap/${FORMULA_NAME}"
+        brew style "solarmicrobe/tap/${FORMULA_NAME}"
+        brew fetch --formula "solarmicrobe/tap/${FORMULA_NAME}"
+        brew install --formula "solarmicrobe/tap/${FORMULA_NAME}"
+        brew test "solarmicrobe/tap/${FORMULA_NAME}"
+        if [ "${FORMULA_NAME}" = ghq-latest ]; then
+          brew info --formula solarmicrobe/tap/ghq@latest
+        fi
     - name: push formula update
       if: steps.commit.outputs.changed == 'true'
       run: |
-        git push
+          for attempt in 1 2 3; do
+            echo "Push attempt ${attempt}"
+            git pull --rebase origin main
+            if git push; then exit 0; fi
+            sleep 2
+          done
+          exit 1
