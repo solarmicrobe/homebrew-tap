@@ -1,6 +1,14 @@
 {
-  "version": "1.12.0-dev.2.1.g8657a3c",
-  "sha": "8657a3c026e8dacc90a7414f3fe0ad50bc68e8ef",
-  "run_id": 47224539858,
-  "attempt": 1
+  "version": "1.12.0-dev.3.2.g985c270",
+  "sha": "985c2701ac923c9571b03933885c5bc004d6d338",
+  "run_id": 47226035068,
+  "attempt": 2,
+  "checksums": {
+    "ghq_darwin_amd64.zip": "576138872269e089ed42b9331c8e0f0fcd0e27722d326536792363af843b3114",
+    "ghq_darwin_arm64.zip": "13a3a46a1710631ff5ef86b1f53cc38e230d482576b72aad6e894acfd5a7d778",
+    "ghq_linux_amd64.zip": "53d2c9eda702c9910cdc4b334e8e3162f6f2e7921a119b3f28250ce70e1977c7",
+    "ghq_linux_arm64.zip": "bccb271b87bec87d58ed8b142a27c5083a9cf10ae99dbc99d50fb54b2c304073",
+    "ghq_windows_amd64.zip": "12aeddf523a2314b98294cd0fe711e292a9eecd6800a3a80928910f2a63e4d2c",
+    "ghq_windows_arm64.zip": "6a505da3321aacc4d4ed75b68f0abd1f554d8ceda74c4df2a682da86a5fa2b81"
+  }
 }
