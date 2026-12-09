@@ -28,7 +28,7 @@ class Ghq < Formula
     end
   end
 
-  conflicts_with "ghq", because: "both install a ghq binary"
+  link_overwrite "bin/ghq", "etc/bash_completion.d/_ghq", "share/zsh/site-functions/_ghq"
 
   def install
     bin.install "ghq"

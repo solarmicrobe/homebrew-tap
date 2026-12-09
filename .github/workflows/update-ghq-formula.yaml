@@ -79,11 +79,44 @@ jobs:
         brew audit --strict --formula "solarmicrobe/tap/${FORMULA_NAME}"
         brew style "solarmicrobe/tap/${FORMULA_NAME}"
         brew fetch --formula "solarmicrobe/tap/${FORMULA_NAME}"
-        brew install --formula "solarmicrobe/tap/${FORMULA_NAME}"
+        brew install --formula homebrew/core/ghq
+        if [ "${FORMULA_NAME}" = ghq ]; then
+          brew reinstall --formula solarmicrobe/tap/ghq
+        else
+          brew install --formula "solarmicrobe/tap/${FORMULA_NAME}"
+        fi
         brew test "solarmicrobe/tap/${FORMULA_NAME}"
         if [ "${FORMULA_NAME}" = ghq-latest ]; then
           brew info --formula solarmicrobe/tap/ghq@latest
         fi
+    - name: verify linked channel switching
+      if: steps.formula.outputs.name != ''
+      env:
+        SELECTED_FORMULA: ${{ steps.formula.outputs.name }}
+      run: |
+        assert_linked() {
+          expected="$(brew --prefix "solarmicrobe/tap/$1")/bin/ghq"
+          actual="$(brew --prefix)/bin/ghq"
+          ruby -e 'abort "wrong active ghq" unless File.realpath(ARGV[0]) == File.realpath(ARGV[1])' "${actual}" "${expected}"
+          "${actual}" --version
+        }
+        assert_linked "${SELECTED_FORMULA}"
+        if [ "${SELECTED_FORMULA}" = ghq-latest ]; then
+          other=ghq
+        else
+          other=ghq-latest
+        fi
+        if [ "${other}" = ghq ]; then
+          brew reinstall --formula solarmicrobe/tap/ghq
+        else
+          brew install --formula "solarmicrobe/tap/${other}"
+        fi
+        assert_linked "${other}"
+        brew test "solarmicrobe/tap/${other}"
+        brew unlink "${other}"
+        brew unlink "solarmicrobe/tap/${SELECTED_FORMULA}"
+        brew link --overwrite "solarmicrobe/tap/${SELECTED_FORMULA}"
+        assert_linked "${SELECTED_FORMULA}"
     - name: push formula update
       if: steps.commit.outputs.changed == 'true'
       run: |

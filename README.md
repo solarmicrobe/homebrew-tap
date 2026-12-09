@@ -14,11 +14,10 @@ Install:
 brew install solarmicrobe/tap/ghq
 ```
 
-If Homebrew core's `ghq` formula is already installed, remove it first:
+If Homebrew core's `ghq` formula is already installed, reinstall from this tap:
 
 ```sh
-brew uninstall ghq
-brew install solarmicrobe/tap/ghq
+brew reinstall solarmicrobe/tap/ghq
 ```
 
 Upgrade after a new Solarmicrobe fork release:
@@ -39,12 +38,28 @@ brew update
 brew upgrade solarmicrobe/tap/ghq@latest
 ```
 
-`ghq@latest` is an alias for the keg-only `ghq-latest` formula. It can coexist with
-stable `ghq` without replacing its command. To run the integration build explicitly:
+`ghq@latest` is an alias for `ghq-latest`. Both formulas link normally and may replace
+the Homebrew `ghq` command and its completion files. Installing or reinstalling a
+channel selects that fork; it is not isolated as keg-only software. Both channels
+can be installed, but only one owns the command link at a time.
+
+To select an already-installed rolling channel explicitly:
 
 ```sh
-"$(brew --prefix ghq@latest)/bin/ghq" --version
+brew unlink ghq ghq-latest
+brew link --overwrite solarmicrobe/tap/ghq@latest
 ```
+
+To switch back to an already-installed stable channel:
+
+```sh
+brew unlink ghq ghq-latest
+brew link --overwrite solarmicrobe/tap/ghq
+```
+
+Upgrading or reinstalling either channel may relink it; select the desired channel
+again after upgrading both. A separate executable earlier in PATH, such as
+`~/go/bin/ghq`, still takes precedence. The tap does not change your shell's PATH.
 
 Integration versions have the form `1.12.0-dev.RUN.ATTEMPT.gSHA`. Their archives are
 replaced in the `integration-latest` GitHub prerelease; stable release archives are

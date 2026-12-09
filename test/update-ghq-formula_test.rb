@@ -35,13 +35,17 @@ Dir.mktmpdir do |root|
   check(stable["name"] == "ghq", "stable formula routing")
   stable_content = File.read("#{root}/Formula/ghq.rb")
   check(stable_content.include?('version "1.12.0+ignore-host.symlink.1"'), "stable version")
+  check(!stable_content.include?("keg_only"), "stable must link normally")
+  check(!stable_content.include?("conflicts_with"), "tap stable must not conflict with its own command")
+  check(stable_content.include?('link_overwrite "bin/ghq", "etc/bash_completion.d/_ghq", "share/zsh/site-functions/_ghq"'), "stable command override scope")
   check(GhqFormulaUpdate.update("v1.11.2+ignore-host.symlink", root: root, read: reader).nil?, "backfill must not downgrade stable")
 
   latest = GhqFormulaUpdate.update("integration-latest", sha, root: root, read: reader)
   check(latest["name"] == "ghq-latest", "integration formula routing")
   content = File.read("#{root}/Formula/ghq-latest.rb")
   check(content.include?("class GhqLatest < Formula"), "valid Homebrew class")
-  check(content.include?("keg_only"), "coinstallation")
+  check(!content.include?("keg_only"), "integration must link normally")
+  check(content.include?('link_overwrite "bin/ghq", "etc/bash_completion.d/_ghq", "share/zsh/site-functions/_ghq"'), "integration command override scope")
   check(content.include?("?build=100.1.#{sha}"), "cache busting")
   archive_url = "#{GhqFormulaUpdate::DOWNLOAD}/integration-latest/ghq_darwin_arm64.zip?build=100.1.#{sha}"
   check(content.include?(Digest::SHA256.hexdigest("archive bytes: #{archive_url}")), "archive SHA256")

@@ -92,11 +92,9 @@ module GhqFormulaUpdate
         livecheck do
           skip "Tracks integration/latest builds"
         end
-
-        keg_only "it shares the ghq command with the stable formula"
       RUBY
     else
-      "conflicts_with \"ghq\", because: \"both install a ghq binary\"\n"
+      ""
     end
     indented_policy = policy.lines.map { |line| line.strip.empty? ? "\n" : "  #{line}" }.join
     <<~RUBY
@@ -130,7 +128,9 @@ module GhqFormulaUpdate
           end
         end
 
-      #{integration ? "" : indented_policy + "\n"}  def install
+        link_overwrite "bin/ghq", "etc/bash_completion.d/_ghq", "share/zsh/site-functions/_ghq"
+
+        def install
           bin.install "ghq"
           bash_completion.install "misc/bash/_ghq"
           zsh_completion.install "misc/zsh/_ghq"

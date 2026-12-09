@@ -8,8 +8,6 @@ class GhqLatest < Formula
     skip "Tracks integration/latest builds"
   end
 
-  keg_only "it shares the ghq command with the stable formula"
-
   on_macos do
     on_arm do
       url "https://github.com/solarmicrobe/ghq/releases/download/integration-latest/ghq_darwin_arm64.zip?build=47226035068.2.985c2701ac923c9571b03933885c5bc004d6d338"
@@ -33,6 +31,8 @@ class GhqLatest < Formula
       sha256 "53d2c9eda702c9910cdc4b334e8e3162f6f2e7921a119b3f28250ce70e1977c7"
     end
   end
+
+  link_overwrite "bin/ghq", "etc/bash_completion.d/_ghq", "share/zsh/site-functions/_ghq"
 
   def install
     bin.install "ghq"
