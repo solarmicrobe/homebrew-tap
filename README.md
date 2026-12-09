@@ -43,6 +43,13 @@ the Homebrew `ghq` command and its completion files. Installing or reinstalling 
 channel selects that fork; it is not isolated as keg-only software. Both channels
 can be installed, but only one owns the command link at a time.
 
+To migrate an existing installation of the former keg-only rolling build:
+
+```sh
+brew update
+brew reinstall solarmicrobe/tap/ghq@latest
+```
+
 To select an already-installed rolling channel explicitly:
 
 ```sh
