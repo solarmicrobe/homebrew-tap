@@ -95,3 +95,15 @@ brew fetch --formula solarmicrobe/tap/ghq
 For a rolling update, pass `integration-latest` and optionally the expected full
 integration SHA. The updater verifies the release build manifest before writing
 `Formula/ghq-latest.rb`, `Aliases/ghq@latest`, and `.github/ghq-latest.json`.
+
+## k8split
+
+Install a prebuilt [k8split](https://github.com/solarmicrobe/k8split) binary
+on Apple Silicon or Intel macOS, or on ARM64 or x86-64 Linux.
+
+```sh
+brew install solarmicrobe/tap/k8split
+brew test solarmicrobe/tap/k8split
+```
+
+The formula installs the release binary directly. No Go toolchain is required.
